@@ -1,4 +1,4 @@
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.category import repository
 from app.category.model import Category
@@ -10,11 +10,11 @@ SEED_CATEGORIES = [
 ]
 
 
-def list_categories(db: Session) -> list[Category]:
-    return repository.list_all(db)
+async def list_categories(db: AsyncSession) -> list[Category]:
+    return await repository.list_all(db)
 
 
-def seed_categories(db: Session) -> None:
+async def seed_categories(db: AsyncSession) -> None:
     for name, limit in SEED_CATEGORIES:
-        if repository.get_by_name(db, name) is None:
-            repository.add(db, Category(name=name, default_yearly_limit=limit))
+        if await repository.get_by_name(db, name) is None:
+            await repository.add(db, Category(name=name, default_yearly_limit=limit))

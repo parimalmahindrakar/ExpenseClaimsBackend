@@ -1,18 +1,18 @@
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.user.model import User
 
 
-def get_by_email(db: Session, email: str) -> User | None:
-    return db.scalar(select(User).where(User.email == email))
+async def get_by_email(db: AsyncSession, email: str) -> User | None:
+    return await db.scalar(select(User).where(User.email == email))
 
 
-def get_by_id(db: Session, user_id: int) -> User | None:
-    return db.get(User, user_id)
+async def get_by_id(db: AsyncSession, user_id: int) -> User | None:
+    return await db.get(User, user_id)
 
 
-def add(db: Session, user: User) -> User:
+async def add(db: AsyncSession, user: User) -> User:
     db.add(user)
-    db.commit()
+    await db.commit()
     return user

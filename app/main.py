@@ -13,10 +13,12 @@ from app.user.route import router as user_router
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    Base.metadata.create_all(engine)
-    with SessionLocal() as db:
-        seed_all(db)
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    async with SessionLocal() as db:
+        await seed_all(db)
     yield
+    await engine.dispose()
 
 
 app = FastAPI(title="Employee Expense Claims", lifespan=lifespan)

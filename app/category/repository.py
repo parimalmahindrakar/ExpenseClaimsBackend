@@ -1,18 +1,18 @@
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.category.model import Category
 
 
-def get_by_name(db: Session, name: str) -> Category | None:
-    return db.scalar(select(Category).where(Category.name == name))
+async def get_by_name(db: AsyncSession, name: str) -> Category | None:
+    return await db.scalar(select(Category).where(Category.name == name))
 
 
-def list_all(db: Session) -> list[Category]:
-    return list(db.scalars(select(Category).order_by(Category.id)))
+async def list_all(db: AsyncSession) -> list[Category]:
+    return list(await db.scalars(select(Category).order_by(Category.id)))
 
 
-def add(db: Session, category: Category) -> Category:
+async def add(db: AsyncSession, category: Category) -> Category:
     db.add(category)
-    db.commit()
+    await db.commit()
     return category

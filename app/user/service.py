@@ -1,34 +1,41 @@
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import create_access_token, decode_access_token, hash_password, verify_password
 from app.user import repository
 from app.user.model import ADMIN, EMPLOYEE, User
-
-# Hash compared against when the email is unknown, so timing doesn't reveal which emails exist.
-_DUMMY_HASH = hash_password("not-a-real-password")
 
 
 class InvalidCredentials(Exception):
     pass
 
 
+_dummy_hash_cache: list[str] = []
+
+
+async def _dummy_hash() -> str:
+    # Compared against when the email is unknown, so timing doesn't reveal which emails exist.
+    if not _dummy_hash_cache:
+        _dummy_hash_cache.append(await hash_password("not-a-real-password"))
+    return _dummy_hash_cache[0]
+
+
 def normalize_email(email: str) -> str:
     return email.strip().lower()
 
 
-def login(db: Session, email: str, password: str) -> tuple[str, User]:
-    user = repository.get_by_email(db, normalize_email(email))
+async def login(db: AsyncSession, email: str, password: str) -> tuple[str, User]:
+    user = await repository.get_by_email(db, normalize_email(email))
     if user is None:
-        verify_password(password, _DUMMY_HASH)
+        await verify_password(password, await _dummy_hash())
         raise InvalidCredentials
-    if not verify_password(password, user.password_hash):
+    if not await verify_password(password, user.password_hash):
         raise InvalidCredentials
     return create_access_token(user.id), user
 
 
-def user_from_token(db: Session, token: str) -> User | None:
+async def user_from_token(db: AsyncSession, token: str) -> User | None:
     user_id = decode_access_token(token)
-    return repository.get_by_id(db, user_id) if user_id is not None else None
+    return await repository.get_by_id(db, user_id) if user_id is not None else None
 
 
 SEED_USERS = [
@@ -40,9 +47,10 @@ SEED_USERS = [
 ]
 
 
-def seed_users(db: Session) -> None:
+async def seed_users(db: AsyncSession) -> None:
     for name, email, password, role in SEED_USERS:
-        if repository.get_by_email(db, email) is None:
-            repository.add(
-                db, User(name=name, email=email, password_hash=hash_password(password), role=role)
+        if await repository.get_by_email(db, email) is None:
+            await repository.add(
+                db,
+                User(name=name, email=email, password_hash=await hash_password(password), role=role),
             )

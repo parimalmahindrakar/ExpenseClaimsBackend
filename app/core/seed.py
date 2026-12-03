@@ -1,10 +1,10 @@
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.category import service as category_service
 from app.user import service as user_service
 
 
-def seed_all(db: Session) -> None:
+async def seed_all(db: AsyncSession) -> None:
     """Idempotent: safe to run on every startup."""
-    category_service.seed_categories(db)
-    user_service.seed_users(db)
+    await category_service.seed_categories(db)
+    await user_service.seed_users(db)

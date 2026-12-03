@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.category import service
 from app.category.schema import CategoryResponse
@@ -10,5 +10,5 @@ router = APIRouter(prefix="/categories", tags=["categories"], dependencies=[Depe
 
 
 @router.get("", response_model=list[CategoryResponse])
-def list_categories(db: Session = Depends(get_db)):
-    return service.list_categories(db)
+async def list_categories(db: AsyncSession = Depends(get_db)):
+    return await service.list_categories(db)
