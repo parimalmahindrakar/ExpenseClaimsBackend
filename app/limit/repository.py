@@ -16,3 +16,12 @@ async def category_ids_for_user(db: AsyncSession, user_id: int) -> set[int]:
 async def add(db: AsyncSession, limit: Limit) -> Limit:
     db.add(limit)
     return limit
+
+
+async def get_for_update(db: AsyncSession, user_id: int, category_id: int) -> Limit | None:
+    result = await db.scalars(
+        select(Limit)
+        .where(Limit.user_id == user_id, Limit.category_id == category_id)
+        .with_for_update(of=Limit)
+    )
+    return result.unique().one_or_none()

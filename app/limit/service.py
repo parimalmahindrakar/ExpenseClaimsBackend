@@ -3,7 +3,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.category.model import Category
 from app.limit import repository
 from app.limit.model import Limit
-from app.limit.schema import LimitResponse
 
 
 async def ensure_limits(db: AsyncSession, user_id: int, categories: list[Category]) -> None:
@@ -19,15 +18,10 @@ async def ensure_limits(db: AsyncSession, user_id: int, categories: list[Categor
             )
 
 
-async def list_limits(db: AsyncSession, user_id: int) -> list[LimitResponse]:
-    limits = await repository.list_for_user(db, user_id)
-    return [
-        LimitResponse(
-            category_id=limit.category_id,
-            category_name=limit.category.name,
-            yearly_limit=limit.yearly_limit,
-            # No Claims exist yet; later tickets subtract the Claims that count against the limit.
-            remaining_limit=limit.yearly_limit,
-        )
-        for limit in limits
-    ]
+async def list_limits(db: AsyncSession, user_id: int) -> list[Limit]:
+    return await repository.list_for_user(db, user_id)
+
+
+async def lock_limit(db: AsyncSession, user_id: int, category_id: int) -> Limit | None:
+    """The user's Limit for the Category, row-locked until the transaction ends."""
+    return await repository.get_for_update(db, user_id, category_id)

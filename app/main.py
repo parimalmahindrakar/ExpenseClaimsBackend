@@ -5,6 +5,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.category import model as _category_model  # noqa: F401  (register tables)
 from app.category.route import router as category_router
+from app.claim import model as _claim_model  # noqa: F401
+from app.claim.route import router as claim_router
 from app.core.database import Base, SessionLocal, engine
 from app.core.seed import seed_all
 from app.limit import model as _limit_model  # noqa: F401
@@ -33,3 +35,4 @@ app.add_middleware(
 app.include_router(user_router)
 app.include_router(category_router)
 app.include_router(limit_router)
+app.include_router(claim_router)
