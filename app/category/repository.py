@@ -14,5 +14,9 @@ async def list_all(db: AsyncSession) -> list[Category]:
 
 async def add(db: AsyncSession, category: Category) -> Category:
     db.add(category)
-    await db.commit()
+    await db.flush()
     return category
+
+
+async def commit(db: AsyncSession) -> None:
+    await db.commit()

@@ -7,6 +7,8 @@ from app.category import model as _category_model  # noqa: F401  (register table
 from app.category.route import router as category_router
 from app.core.database import Base, SessionLocal, engine
 from app.core.seed import seed_all
+from app.limit import model as _limit_model  # noqa: F401
+from app.limit.route import router as limit_router
 from app.user import model as _user_model  # noqa: F401
 from app.user.route import router as user_router
 
@@ -30,3 +32,4 @@ app.add_middleware(
 )
 app.include_router(user_router)
 app.include_router(category_router)
+app.include_router(limit_router)
