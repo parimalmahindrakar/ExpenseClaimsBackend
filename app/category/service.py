@@ -18,3 +18,4 @@ async def seed_categories(db: AsyncSession) -> None:
     for name, limit in SEED_CATEGORIES:
         if await repository.get_by_name(db, name) is None:
             await repository.add(db, Category(name=name, default_yearly_limit=limit))
+    await repository.commit(db)
